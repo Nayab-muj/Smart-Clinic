@@ -1,0 +1,8 @@
+{
+  "name": "Remix Smart Clinic",
+  "description": "Connected healthcare appointment booking and clinic management platform for patients, doctors, clinics, receptionists, clinic heads, and administrators.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

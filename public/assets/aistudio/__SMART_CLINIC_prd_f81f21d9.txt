@@ -1,0 +1,1284 @@
+# SMART CLINIC
+## Product Requirements Document (PRD)
+
+**Version** — 1.0  
+**Product Type** — Responsive Healthcare Website  
+**Target Users** — Patients, Doctors, Receptionists, Clinic Heads and Website Admin  
+**Project Status** — Final Requirements  
+**Design Style** — Professional, Modern and Realistic
+
+---
+
+# 1. Product Overview
+
+Smart Clinic is a healthcare appointment management website that connects patients, doctors and clinics through a single platform.
+
+Patients can discover nearby clinics, search for doctors, check available appointment slots and book appointments.
+
+Clinics can manage doctors, receptionists, appointments and clinic information through separate dashboards.
+
+The website must support Large Clinics and Small Clinics with different management workflows.
+
+# 2. Product Objectives
+
+- Make appointment booking simple.
+- Help patients find nearby doctors and clinics.
+- Reduce manual appointment management.
+- Provide separate dashboards for different roles.
+- Automatically synchronize appointment information.
+- Provide a professional experience on desktop, tablet and mobile.
+- Allow the website maintainer to manage the platform.
+
+---
+
+# 3. User Roles
+
+| Role | Main Responsibility |
+|---|---|
+| Website Admin | Manage the entire website |
+| Clinic Head | Manage a Large Clinic and its doctors |
+| Receptionist | Accept and manage appointment requests |
+| Doctor | Manage personal profile and assigned appointments |
+| Patient | Find doctors, book appointments and view bookings |
+
+The login and signup entry page must show three main categories.
+
+1. Hospital / Clinic
+2. Patient
+3. Website Admin
+
+Clinic Head, Receptionist and Doctor access must be available inside the relevant clinic workspace.
+
+---
+
+# 4. Website Structure
+
+## Public Pages
+
+- Home
+- Find Clinics
+- Find Doctors
+- Medical Services
+- Appointment Booking
+- About
+- Contact
+- Login
+- Signup
+
+## Dashboard Pages
+
+- Website Admin Dashboard
+- Large Clinic Head Dashboard
+- Receptionist Dashboard
+- Doctor Dashboard
+- Patient Dashboard
+
+The Small Clinic workflow must create dashboards according to whether a receptionist is available.
+
+---
+
+# 5. Homepage Requirements
+
+## 5.1 Header
+
+The header must contain
+
+- Smart Clinic logo
+- Home
+- Find Clinics
+- Find Doctors
+- Services
+- About
+- Contact
+- Sign In
+- Sign Up
+
+The header must remain visible while scrolling.
+
+Mobile users must have a working menu.
+
+## 5.2 Hero Section
+
+The main heading must be
+
+**Clinic care, connected.**
+
+Supporting text must explain that patients can find nearby clinics, discover doctors and book appointments.
+
+Main buttons
+
+- Find a Doctor
+- Explore Clinics
+
+The hero must use a professional navy and teal gradient.
+
+## 5.3 Interactive Appointment Preview
+
+The homepage must include an interactive appointment preview.
+
+It must display
+
+- Doctor photograph
+- Doctor name
+- Specialty
+- Clinic name
+- Visit type
+- Doctor dropdown
+- Date selection
+- Available time slots
+- Continue to Booking button
+
+Changing the doctor must update the photograph, specialty, clinic and available slots.
+
+Selecting a date or time must work.
+
+Continue to Booking must carry the selected information into the booking form.
+
+## 5.4 Homepage Sections
+
+The homepage must include
+
+1. Hero section
+2. Appointment preview
+3. Clinic and doctor search
+4. Popular clinics
+5. Featured doctors
+6. Medical services
+7. Nearby locations
+8. How booking works
+9. Portal access
+10. About Smart Clinic
+11. Contact section
+12. Footer
+
+All cards and buttons must have meaningful actions.
+
+---
+
+# 6. Login and Signup Requirements
+
+## 6.1 Main Selection
+
+Display three selectable options
+
+- Hospital / Clinic
+- Patient
+- Website Admin
+
+Each option must have a professional icon and a short description.
+
+## 6.2 Hospital / Clinic Selection
+
+When Hospital / Clinic is selected, ask the user to choose
+
+- Large Clinic / Hospital
+- Small Clinic
+
+Collect the following information during clinic registration
+
+- Clinic name
+- Clinic type
+- City
+- Locality
+- Full address
+- Contact number
+- Email
+- Opening hours
+- Specialties
+
+## 6.3 Large Clinic Registration
+
+A Large Clinic must always have a receptionist.
+
+Registration must collect
+
+- Clinic Head name
+- Receptionist name
+- Clinic details
+
+The clinic workspace must provide three dashboard types.
+
+1. Clinic Head Dashboard
+2. Receptionist Dashboard
+3. Doctor Dashboard
+
+Doctors can be added through the Clinic Head Dashboard.
+
+Each doctor must have a separate dashboard.
+
+The receptionist must have a visible dashboard entry.
+
+## 6.4 Small Clinic Registration
+
+A Small Clinic contains one doctor.
+
+The registration form must ask
+
+**Does your clinic have a receptionist?**
+
+Options
+
+- Yes
+- No
+
+### If Yes
+
+Create
+
+- Doctor Dashboard
+- Receptionist Dashboard
+
+### If No
+
+Create only
+
+- Doctor Dashboard
+
+The doctor must manage the clinic, appointments and personal profile.
+
+A Small Clinic must not require a separate Clinic Head Dashboard.
+
+---
+
+# 7. Large Clinic Head Dashboard
+
+## Purpose
+
+The Clinic Head manages the operational information of their own clinic.
+
+## 7.1 Overview
+
+Display
+
+- Clinic name
+- Total doctors
+- Active doctors
+- Total appointments
+- Today's appointments
+- Pending requests
+- Accepted appointments
+- Completed appointments
+- Cancelled appointments
+
+## 7.2 Doctor Management
+
+The Clinic Head must be able to
+
+- Add a doctor
+- Edit a doctor
+- Remove a doctor
+- View doctor profiles
+- Update doctor availability
+- Manage doctor consultation fees
+
+Doctor information must include
+
+| Field | Requirement |
+|---|---|
+| Full Name | Required |
+| Gender | Required |
+| Specialty | Required |
+| Qualification | Required |
+| Experience | Required |
+| Consultation Fee | Required |
+| Available Days | Required |
+| Available Times | Required |
+| Profile Photo | Optional |
+| Clinic | Required |
+
+Removing a doctor must require confirmation.
+
+Existing appointment records must remain available for historical reference.
+
+## 7.3 Clinic Management
+
+The Clinic Head must be able to
+
+- Edit clinic name
+- Edit clinic address
+- Edit contact details
+- Update opening hours
+- Manage clinic specialties
+- View receptionist information
+- Update receptionist details
+- View clinic appointment records
+
+Clinic Heads must manage only their own clinic.
+
+---
+
+# 8. Receptionist Dashboard
+
+## Purpose
+
+The receptionist manages appointment requests for the clinic.
+
+This dashboard is compulsory for Large Clinics.
+
+It is also available in Small Clinics when receptionist availability is set to Yes.
+
+## 8.1 Overview
+
+Display
+
+- Today's appointment requests
+- Pending requests
+- Accepted appointments
+- Today's confirmed patients
+- Cancelled appointments
+- Previous week's accepted appointments
+
+The previous week must represent the previous Monday to Sunday.
+
+## 8.2 Appointment Requests
+
+The receptionist must see incoming appointment requests.
+
+Each request must show
+
+- Patient name
+- Doctor name
+- Specialty
+- Clinic name
+- Appointment date
+- Appointment time
+- Contact number
+- Current status
+
+Available actions
+
+- Accept
+- Decline
+- View Details
+
+## 8.3 Appointment Acceptance
+
+When the receptionist accepts an appointment
+
+1. Appointment status becomes Accepted.
+2. Patient Dashboard updates.
+3. Doctor Dashboard receives the appointment.
+4. Clinic Head Dashboard updates where applicable.
+5. A token number becomes available.
+6. Appointment slip becomes available.
+
+## 8.4 Appointment Decline
+
+When the receptionist declines an appointment
+
+- Status becomes Cancelled.
+- A reason may be recorded.
+- Patient Dashboard updates.
+- The request must not appear in the doctor's accepted appointment list.
+
+## 8.5 Additional Features
+
+- Search patients
+- View today's appointments
+- View accepted appointments
+- View appointment history
+- View previous week's activity
+- View doctor availability
+- View token numbers
+- Print appointment slips
+
+---
+
+# 9. Doctor Dashboard
+
+## Purpose
+
+Each doctor manages their own appointments, availability and profile.
+
+## 9.1 Overview
+
+Display
+
+- Doctor name
+- Specialty
+- Clinic name
+- Today's patient count
+- Today's accepted appointments
+- Upcoming appointments
+- Completed appointments
+- Previous week's appointment summary
+
+## 9.2 Today's Appointments
+
+The main appointment section must focus on today's accepted appointments.
+
+Each appointment must show
+
+- Patient name
+- Patient age
+- Appointment time
+- Token number
+- Status
+
+Available actions
+
+- View Details
+- Mark Completed
+
+## 9.3 Appointment Rules
+
+When a receptionist is available, the doctor must receive appointments only after receptionist acceptance.
+
+When no receptionist is available, the doctor must directly manage pending requests.
+
+The doctor must be able to
+
+- Accept requests
+- Decline requests
+- View today's patients
+- Mark appointments completed
+- View appointment history
+
+## 9.4 Doctor Profile
+
+The doctor must be able to
+
+- Edit name
+- Edit gender
+- Edit specialty
+- Edit qualifications
+- Edit experience
+- Edit consultation fee
+- Update available days
+- Update available times
+- Upload profile photo
+- Replace profile photo
+- Remove profile photo
+
+The profile photo must remain optional.
+
+---
+
+# 10. Small Clinic Management
+
+## Scenario A — Receptionist Available
+
+The Small Clinic must have two dashboards.
+
+1. Doctor Dashboard
+2. Receptionist Dashboard
+
+The receptionist manages appointment requests.
+
+The doctor receives accepted appointments.
+
+The doctor manages their own profile and clinic information.
+
+## Scenario B — No Receptionist
+
+The Small Clinic must have only one dashboard.
+
+**Doctor Dashboard**
+
+The doctor manages
+
+- Clinic information
+- Doctor profile
+- Availability
+- Pending requests
+- Appointment acceptance
+- Appointment rejection
+- Today's patients
+- Completed appointments
+- Appointment history
+
+No separate receptionist dashboard must appear.
+
+No Clinic Head Dashboard must appear.
+
+---
+
+# 11. Patient Dashboard
+
+## Purpose
+
+Patients can view and manage their own appointments.
+
+## 11.1 Overview
+
+Display
+
+- Total appointments
+- Upcoming appointments
+- Pending appointments
+- Completed appointments
+- Cancelled appointments
+
+Also display previously booked doctors and clinics.
+
+## 11.2 Appointments
+
+The main appointment section must focus on
+
+- Today's appointments
+- Pending appointments
+- Upcoming accepted appointments
+
+Each appointment card must show
+
+- Doctor photo
+- Doctor name
+- Specialty
+- Clinic name
+- Clinic address
+- Date
+- Time
+- Token number
+- Status
+
+Available actions
+
+- View Appointment Slip
+- Cancel Appointment when applicable
+
+## 11.3 History
+
+Provide a separate section for
+
+- Completed appointments
+- Cancelled appointments
+- Older appointments
+
+Patients must be able to view historical appointment details.
+
+---
+
+# 12. Appointment Booking
+
+## 12.1 Booking Steps
+
+1. Select clinic.
+2. Select doctor.
+3. Select visit type.
+4. Select date.
+5. Select available time.
+6. Enter patient name.
+7. Enter age.
+8. Select gender.
+9. Enter contact number.
+10. Review booking details.
+11. Submit appointment request.
+
+## 12.2 Booking Rules
+
+The system must
+
+- Prevent booking past dates.
+- Prevent booking unavailable times.
+- Prevent duplicate bookings for the same doctor and time.
+- Generate a unique appointment ID.
+- Generate a token number.
+- Validate required fields.
+- Display clear messages when information is missing.
+
+## 12.3 Booking Submission
+
+After a request is submitted, display a professional popup.
+
+**Appointment Request Submitted Successfully**
+
+Show
+
+- Patient name
+- Doctor name
+- Clinic name
+- Date
+- Time
+- Token number
+- Current status
+
+The initial status must be Pending unless the appointment is accepted through the appropriate workflow.
+
+## 12.4 Appointment Confirmation
+
+After acceptance, display
+
+**Appointment Confirmed**
+
+Available actions
+
+- View Appointment
+- View Appointment Slip
+- Print Slip
+- Close
+
+---
+
+# 13. Appointment Status Management
+
+| Status | Meaning |
+|---|---|
+| Pending | Waiting for acceptance |
+| Accepted | Appointment confirmed |
+| Completed | Appointment finished |
+| Cancelled | Appointment cancelled or declined |
+
+## 13.1 Shared Data
+
+Every appointment must have one shared record.
+
+The record must contain
+
+- Appointment ID
+- Patient ID
+- Patient name
+- Doctor ID
+- Clinic ID
+- Date
+- Time
+- Token number
+- Visit type
+- Status
+- Creation date
+- Cancellation reason where applicable
+
+## 13.2 Synchronization
+
+When an appointment changes, all relevant dashboards must update automatically.
+
+| Action | Dashboards Updated |
+|---|---|
+| Patient books | Patient, Receptionist or Doctor, Clinic Head where applicable |
+| Receptionist accepts | Patient, Receptionist, Doctor, Clinic Head |
+| Doctor accepts directly | Patient, Doctor |
+| Appointment completed | Patient, Doctor, relevant clinic dashboards |
+| Appointment cancelled | Patient and relevant clinic dashboards |
+
+The doctor must only receive accepted appointments when a receptionist is responsible for acceptance.
+
+---
+
+# 14. Doctor Directory
+
+## 14.1 Doctor Cards
+
+Each card must contain
+
+- Professional photo
+- Doctor name
+- Specialty
+- Clinic name
+- Locality
+- Experience
+- Consultation fee
+- Available days
+
+Buttons
+
+- View Profile
+- Book Appointment
+
+## 14.2 Search and Filters
+
+Support filtering by
+
+- Doctor name
+- Specialty
+- Clinic
+- Location
+- Gender
+
+## 14.3 Doctor Profile Page
+
+Display
+
+- Doctor photograph
+- Full name
+- Specialty
+- Qualification
+- Experience
+- Consultation fee
+- Clinic details
+- Available days
+- Available times
+- Book Appointment button
+
+Profile photos must be optional.
+
+Demo photographs must be clearly identified as illustrative stock portraits.
+
+---
+
+# 15. Clinic Directory
+
+Each clinic card must contain
+
+- Clinic name
+- Clinic type
+- Address
+- City
+- Locality
+- Specialties
+- Opening hours
+- Number of doctors
+
+Buttons
+
+- View Clinic
+- Book Appointment
+
+## 15.1 Location Search
+
+Include realistic Bengaluru demo localities
+
+- Indiranagar
+- Koramangala
+- MG Road
+- Whitefield
+- Jayanagar
+- HSR Layout
+- Malleshwaram
+- Electronic City
+- Banaswadi
+- JP Nagar
+
+Users must be able to search manually by locality.
+
+Optional location permission may help suggest nearby areas.
+
+Distances must only be displayed when they can be calculated from available location information.
+
+---
+
+# 16. Website Admin Dashboard
+
+## Purpose
+
+Website Admin represents the website maintainer.
+
+The Admin manages the overall platform.
+
+This role is separate from the Clinic Head.
+
+## 16.1 Admin Overview
+
+Display
+
+- Total clinics
+- Large clinics
+- Small clinics
+- Total doctors
+- Total patients
+- Total receptionists
+- Total appointments
+- Appointment status summaries
+
+## 16.2 Platform Management
+
+Admin can manage
+
+- Clinics
+- Doctors
+- Patients
+- Receptionists
+- Appointment records
+- Website settings
+
+Admin can add, edit and remove demo records.
+
+Removal must require confirmation.
+
+## 16.3 Website Appearance
+
+Admin can update
+
+- Website name
+- Website colors
+- Theme
+- Homepage heading
+- Homepage description
+- Featured clinics
+- Featured doctors
+- Available website settings
+
+Changes must appear immediately in the website.
+
+Provide a Reset to Default button.
+
+The standalone demo must support built-in appearance settings.
+
+New features or changes to the website's underlying behavior require development work by the website maintainer.
+
+---
+
+# 17. Medical Services
+
+Create a Medical Services section.
+
+Include
+
+- General Medicine
+- Cardiology
+- Dermatology
+- Paediatrics
+- Orthopaedics
+- Neurology
+- Dental Care
+- ENT
+- Ophthalmology
+- Women's Health
+
+Each service card must include
+
+- Professional medical icon
+- Service name
+- Short description
+- View Doctors button
+
+The button must open the matching doctor results.
+
+---
+
+# 18. Demo Data
+
+## 18.1 Large Clinic
+
+**Clinic Name** — CityCare
+
+**Clinic Type** — Large Clinic
+
+**Required Dashboards**
+
+- Clinic Head
+- Receptionist
+- Doctor
+
+## 18.2 Small Clinic
+
+**Clinic Name** — LittleCare
+
+**Clinic Type** — Small Clinic
+
+**Required Dashboard**
+
+- Doctor
+
+Receptionist Dashboard must appear when receptionist availability is enabled.
+
+## 18.3 Demo Doctors
+
+| Doctor | Specialty |
+|---|---|
+| Dr. Aarav Mehta | Cardiology |
+| Dr. Nisha Rao | Dermatology |
+| Dr. Kabir Shah | General Medicine |
+| Dr. Ananya Iyer | Paediatrics |
+| Dr. Rohan Kulkarni | Orthopaedics |
+| Dr. Sara Thomas | Neurology |
+| Dr. Vivek Menon | ENT |
+| Dr. Pooja Desai | Gynaecology |
+| Dr. Neel Joshi | Ophthalmology |
+| Dr. Meera Krishnan | Psychiatry |
+| Dr. Imran Ali | Dental Care |
+| Dr. Kavya Shetty | Urology |
+| Dr. Arjun Bose | Pulmonology |
+| Dr. Diya Fernandes | General Medicine |
+| Dr. Riya Nair | Family Medicine |
+
+Assign the first fourteen doctors to CityCare.
+
+Assign Dr. Riya Nair to LittleCare.
+
+Add realistic fictional qualifications, experience, consultation fees and availability.
+
+Seed sample appointments across today, upcoming days and the previous week.
+
+Use fictional patient information.
+
+---
+
+# 19. Website Design Requirements
+
+## 19.1 Color Palette
+
+| Element | Color |
+|---|---|
+| Dark Navy | #102B46 |
+| Secondary Navy | #173D5D |
+| Teal | #0D9B91 |
+| Light Teal | #E7F7F5 |
+| Background | #F5F8FB |
+| White | #FFFFFF |
+| Text | #193247 |
+
+## 19.2 Visual Style
+
+The website must look like a professional healthcare platform.
+
+Requirements
+
+- Clean typography
+- Realistic doctor portraits
+- Professional medical icons
+- Rounded cards
+- Subtle shadows
+- Consistent spacing
+- Clear headings
+- Modern buttons
+- Smooth hover effects
+- Professional forms
+- Clean dashboard layouts
+
+Avoid cartoon-style graphics and emoji-based interface icons.
+
+## 19.3 Doctor Photographs
+
+Use properly licensed stock portraits for demo doctors.
+
+Each doctor should have a distinct portrait where available.
+
+Embed photographs directly in the HTML file.
+
+Display a professional avatar when no photo is available.
+
+Stock portraits must be labeled as illustrative demo images.
+
+Doctors must be able to upload or remove their own profile photo.
+
+---
+
+# 20. Dashboard Design
+
+## Desktop Layout
+
+- Left sidebar
+- Top header
+- Dashboard title
+- Summary cards
+- Appointment tables
+- Status badges
+- Profile menu
+
+## Mobile Layout
+
+- Collapsible sidebar
+- Stacked cards
+- Readable appointment lists
+- Responsive forms
+- Large touch-friendly buttons
+
+## Status Colors
+
+| Status | Color |
+|---|---|
+| Pending | Amber |
+| Accepted | Green |
+| Completed | Blue |
+| Cancelled | Red |
+
+Every dashboard must display menus appropriate to its role.
+
+---
+
+# 21. Additional Features
+
+## 21.1 WhatsApp Booking
+
+Provide a WhatsApp booking button.
+
+Use the clinic's configured contact number.
+
+Prepare a message containing selected appointment details when appropriate.
+
+Do not claim that a message was sent automatically.
+
+## 21.2 Emergency Information
+
+Provide a clearly visible emergency information button.
+
+Show guidance to contact local emergency services when urgent help is needed.
+
+Emergency contact information must match the configured location.
+
+## 21.3 Contact Form
+
+Include
+
+- Name
+- Email
+- Subject
+- Message
+
+Validate the form.
+
+For a standalone demo, clearly explain that the form does not send a live message.
+
+## 21.4 Notifications
+
+Show useful notifications for
+
+- Booking submitted
+- Appointment accepted
+- Appointment cancelled
+- Appointment completed
+- Profile updated
+- Settings saved
+
+## 21.5 Appointment Slip
+
+The appointment slip must contain
+
+- Smart Clinic name
+- Appointment ID
+- Patient name
+- Doctor name
+- Clinic name
+- Clinic address
+- Date
+- Time
+- Token number
+- Status
+
+Provide a print-friendly layout.
+
+---
+
+# 22. Data and Storage
+
+## Standalone Demo
+
+The initial version must work as one HTML file.
+
+It must include
+
+- HTML
+- CSS
+- JavaScript
+- Embedded images
+- Embedded icons
+- Demo data
+
+The website must open directly in a modern browser.
+
+No installation should be required.
+
+## Data Persistence
+
+Use browser storage when available to retain demo changes.
+
+Saved data should remain after refreshing the page.
+
+If browser storage is unavailable, use temporary in-memory data and inform the user that changes may not persist.
+
+## Demo Limitations
+
+The standalone version is for demonstration.
+
+Real accounts, live messages and shared appointments across different devices require a hosted application and database.
+
+The demo must clearly communicate these limitations.
+
+---
+
+# 23. Responsive Design
+
+The website must support
+
+- Desktop
+- Laptop
+- Tablet
+- Mobile
+
+## Desktop
+
+- Multi-column cards
+- Full navigation
+- Side-by-side hero
+- Dashboard sidebar
+
+## Tablet
+
+- Flexible card grids
+- Compact navigation
+- Responsive dashboard content
+
+## Mobile
+
+- Single-column content
+- Working mobile menu
+- Stacked appointment preview
+- Touch-friendly buttons
+- Collapsible dashboard navigation
+- No unnecessary horizontal scrolling
+
+---
+
+# 24. Demo Workspace
+
+Provide a visible Demo Workspace menu.
+
+## CityCare — Large Clinic
+
+- Clinic Head Dashboard
+- Receptionist Dashboard
+- Doctor Dashboard
+
+## LittleCare — Small Clinic
+
+- Doctor Dashboard
+- Receptionist Dashboard when enabled
+
+## Patient
+
+- Patient Dashboard
+
+## Website Admin
+
+- Admin Dashboard
+
+The receptionist option must be easy to find whenever a clinic has a receptionist.
+
+Doctor selection must allow the user to open the dashboard of a particular doctor.
+
+---
+
+# 25. Functional Requirements
+
+Every visible interactive element must work.
+
+Required functions
+
+- Navigation
+- Login and signup demo flows
+- Role selection
+- Clinic type selection
+- Receptionist selection
+- Doctor search
+- Clinic search
+- Location search
+- Specialty filters
+- Doctor profile viewing
+- Appointment booking
+- Appointment acceptance
+- Appointment rejection
+- Appointment cancellation
+- Appointment completion
+- Appointment slip printing
+- Doctor management
+- Profile editing
+- Photo upload
+- Theme changes
+- Dashboard switching
+- Mobile navigation
+
+Use confirmation dialogs for record removal.
+
+Do not leave unfinished buttons.
+
+---
+
+# 26. Testing and Acceptance Criteria
+
+The website is ready when all the following tests pass.
+
+## Test 1 — Homepage
+
+- Homepage opens.
+- Navigation works.
+- Appointment Preview works.
+- Doctor selection updates the preview.
+- Date and time selection work.
+
+## Test 2 — Large Clinic
+
+- CityCare opens.
+- Clinic Head Dashboard opens.
+- Receptionist Dashboard opens.
+- Doctor Dashboard opens.
+- Clinic Head can add and edit doctors.
+- Receptionist can accept a request.
+- Accepted appointment appears in the correct doctor's dashboard.
+
+## Test 3 — Small Clinic
+
+- LittleCare opens.
+- Receptionist Yes creates receptionist access.
+- Receptionist No creates only doctor access.
+- Doctor can directly accept requests when no receptionist exists.
+
+## Test 4 — Patient
+
+- Patient can book an appointment.
+- Appointment appears in Patient Dashboard.
+- Status changes appear automatically.
+- Appointment slip opens.
+- Appointment history updates.
+
+## Test 5 — Admin
+
+- Admin Dashboard opens.
+- Theme changes apply.
+- Website settings update.
+- Default theme can be restored.
+
+## Test 6 — General Quality
+
+- Mobile layout works.
+- Forms validate correctly.
+- Buttons work.
+- Search works.
+- Refresh preserves data when storage is available.
+- No duplicate appointment slots are booked.
+- No past appointments can be booked.
+
+---
+
+# 27. Final Deliverables
+
+Deliver
+
+1. One complete `smart-clinic.html` file.
+2. All styling inside the HTML file.
+3. All interactive functions inside the HTML file.
+4. Embedded professional demo images.
+5. Embedded SVG icons.
+6. Working demo dashboards.
+7. Working appointment workflow.
+8. Responsive layouts.
+9. Demo data.
+10. Simple instructions for opening the file.
+
+The file must be ready to open directly in a browser.
+
+---
+
+# 28. Future Production Requirements
+
+A future hosted version may include
+
+- Real user accounts
+- Shared database
+- Live appointment synchronization across devices
+- Real email notifications
+- Live WhatsApp integration
+- Real clinic registration
+- Real doctor verification
+- Appointment reminders
+- Hosted website deployment
+
+These features are outside the standalone HTML demo and require additional development.
+
+---
+
+# 29. Final Success Criteria
+
+Smart Clinic must feel like a realistic professional healthcare website.
+
+Patients must be able to discover doctors and book appointments.
+
+Large Clinics must have separate Clinic Head, Receptionist and Doctor dashboards.
+
+Small Clinics must support receptionist availability selection.
+
+Doctors must receive appointments according to the correct acceptance workflow.
+
+The Website Admin must manage platform settings and demo records.
+
+All relevant dashboards must update when appointment information changes.
+
+The final website must be visually polished, responsive, interactive and easy to use.

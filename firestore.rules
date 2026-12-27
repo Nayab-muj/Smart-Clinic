@@ -1,0 +1,564 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---- Global Hardened Primitives ----
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == 'desaisadiya752@gmail.com'
+      );
+    }
+
+    function isClinicOwner(clinicId) {
+      return isVerifiedUser() &&
+        exists(/databases/$(database)/documents/clinics/$(clinicId)) &&
+        get(/databases/$(database)/documents/clinics/$(clinicId)).data.ownerUid == request.auth.uid;
+    }
+
+    function isClinicMember(clinicId) {
+      return isVerifiedUser() && (
+        isClinicOwner(clinicId) || (
+          exists(/databases/$(database)/documents/clinics/$(clinicId)/staff/$(request.auth.uid)) &&
+          get(/databases/$(database)/documents/clinics/$(clinicId)/staff/$(request.auth.uid)).data.active == true
+        )
+      );
+    }
+
+    function isHexColor(val) {
+      return val is string && val.size() == 7 && val.matches('^#[0-9a-fA-F]{6}$');
+    }
+
+    function isOptStr(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isOptId(data, key) {
+      return !(key in data) || (data[key] is string && data[key].size() <= 128 && data[key].matches('^[a-zA-Z0-9_\\-]*$'));
+    }
+
+    // ---- Validation Blueprints (called on BOTH create & update) ----
+    function isValidSiteSettings(data) {
+      return data.keys().hasAll(['name', 'heroHeading', 'palette', 'primaryColor', 'secondaryColor', 'accentColor', 'backgroundColor', 'contact', 'availability', 'updatedAt']) &&
+        data.keys().hasOnly(['name', 'heroHeading', 'heroDescription', 'palette', 'primaryColor', 'secondaryColor', 'accentColor', 'backgroundColor', 'contact', 'availability', 'updatedAt']) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+        data.heroHeading is string && data.heroHeading.size() >= 1 && data.heroHeading.size() <= 160 &&
+        isOptStr(data, 'heroDescription', 400) &&
+        data.palette in ['Ocean', 'Forest', 'Indigo', 'Crimson', 'SlateAmber', 'Custom'] &&
+        isHexColor(data.primaryColor) &&
+        isHexColor(data.secondaryColor) &&
+        isHexColor(data.accentColor) &&
+        isHexColor(data.backgroundColor) &&
+        data.contact is bool &&
+        data.availability is bool &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUserProfile(data, pathUid) {
+      return data.keys().hasAll(['uid', 'name', 'email', 'role', 'active', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'name', 'email', 'phone', 'age', 'gender', 'role', 'active', 'createdAt', 'updatedAt']) &&
+        isValidId(data.uid) &&
+        data.uid == pathUid &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 180 &&
+        isOptStr(data, 'phone', 30) &&
+        isOptStr(data, 'age', 10) &&
+        isOptStr(data, 'gender', 24) &&
+        data.role in ['Admin', 'Hospital Admin', 'Receptionist', 'Doctor', 'Patient'] &&
+        data.active is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidClinic(data, pathClinicId) {
+      return data.keys().hasAll(['id', 'ownerUid', 'name', 'type', 'city', 'address', 'specialty', 'timings', 'status', 'receptionist', 'active', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'ownerUid', 'name', 'type', 'city', 'area', 'address', 'specialty', 'timings', 'status', 'receptionist', 'phone', 'whatsappPhone', 'email', 'desc', 'active', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        data.id == pathClinicId &&
+        isValidId(data.ownerUid) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 140 &&
+        data.type in ['Large Hospital', 'Small Clinic'] &&
+        data.city is string && data.city.size() >= 1 && data.city.size() <= 80 &&
+        isOptStr(data, 'area', 80) &&
+        data.address is string && data.address.size() >= 3 && data.address.size() <= 260 &&
+        data.specialty is string && data.specialty.size() >= 1 && data.specialty.size() <= 80 &&
+        data.timings is string && data.timings.size() >= 1 && data.timings.size() <= 120 &&
+        data.status in ['Open', 'Temporarily Closed'] &&
+        data.receptionist is bool &&
+        isOptStr(data, 'phone', 40) &&
+        isOptStr(data, 'whatsappPhone', 40) &&
+        isOptStr(data, 'email', 180) &&
+        isOptStr(data, 'desc', 600) &&
+        data.active is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidClinicStaff(data, pathClinicId, pathStaffUid) {
+      return data.keys().hasAll(['uid', 'clinicId', 'role', 'name', 'active', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'clinicId', 'role', 'doctorId', 'name', 'active', 'createdAt', 'updatedAt']) &&
+        isValidId(data.uid) &&
+        data.uid == pathStaffUid &&
+        isValidId(data.clinicId) &&
+        data.clinicId == pathClinicId &&
+        data.role in ['Hospital Admin', 'Receptionist', 'Doctor'] &&
+        isOptId(data, 'doctorId') &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        data.active is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidDoctor(data, pathDoctorId) {
+      return data.keys().hasAll(['id', 'clinicId', 'name', 'specialty', 'fee', 'days', 'hours', 'city', 'today', 'active', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'clinicId', 'userUid', 'name', 'specialty', 'qualification', 'experience', 'reg', 'languages', 'fee', 'days', 'hours', 'intro', 'city', 'gender', 'today', 'active', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        data.id == pathDoctorId &&
+        isValidId(data.clinicId) &&
+        isOptId(data, 'userUid') &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
+        data.specialty is string && data.specialty.size() >= 1 && data.specialty.size() <= 80 &&
+        isOptStr(data, 'qualification', 140) &&
+        isOptStr(data, 'experience', 40) &&
+        isOptStr(data, 'reg', 60) &&
+        isOptStr(data, 'languages', 120) &&
+        data.fee is string && data.fee.size() >= 1 && data.fee.size() <= 30 &&
+        data.days is string && data.days.size() >= 1 && data.days.size() <= 80 &&
+        data.hours is string && data.hours.size() >= 1 && data.hours.size() <= 80 &&
+        isOptStr(data, 'intro', 600) &&
+        data.city is string && data.city.size() >= 1 && data.city.size() <= 80 &&
+        (!('gender' in data) || data.gender in ['Male', 'Female', 'Other']) &&
+        data.today is bool &&
+        data.active is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAppointment(data, pathApptId) {
+      return data.keys().hasAll(['id', 'patientUid', 'patientName', 'doctorId', 'clinicId', 'date', 'time', 'visitType', 'status', 'token', 'route', 'bookingSource', 'feeInr', 'paymentStatus', 'paymentMethod', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'patientUid', 'patientName', 'age', 'gender', 'mobile', 'doctorId', 'clinicId', 'date', 'time', 'visitType', 'reason', 'status', 'token', 'route', 'bookingSource', 'feeInr', 'paymentStatus', 'paymentMethod', 'paymentId', 'cancellationReason', 'adminNote', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        data.id == pathApptId &&
+        isValidId(data.patientUid) &&
+        data.patientName is string && data.patientName.size() >= 1 && data.patientName.size() <= 120 &&
+        isOptStr(data, 'age', 10) &&
+        isOptStr(data, 'gender', 24) &&
+        isOptStr(data, 'mobile', 30) &&
+        isValidId(data.doctorId) &&
+        isValidId(data.clinicId) &&
+        data.date is string && data.date.size() == 10 && data.date.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+        data.time is string && data.time.size() == 5 && data.time.matches('^\\d{2}:\\d{2}$') &&
+        data.visitType is string && data.visitType.size() >= 1 && data.visitType.size() <= 60 &&
+        isOptStr(data, 'reason', 400) &&
+        data.status in ['Pending', 'Accepted', 'Completed', 'Cancelled'] &&
+        data.token is number && data.token >= 0 && data.token <= 9999 &&
+        data.route in ['Receptionist', 'Doctor'] &&
+        data.bookingSource in ['online', 'walk_in'] &&
+        data.feeInr is number && data.feeInr >= 0 && data.feeInr <= 500000 &&
+        data.paymentStatus in ['Unpaid', 'Processing', 'Paid', 'Failed', 'Refund Pending', 'Refunded'] &&
+        data.paymentMethod in ['razorpay', 'clinic'] &&
+        isOptStr(data, 'paymentId', 128) &&
+        isOptStr(data, 'cancellationReason', 300) &&
+        isOptStr(data, 'adminNote', 400) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidNotification(data, pathNotifId) {
+      return data.keys().hasAll(['id', 'senderUid', 'recipientUid', 'clinicId', 'category', 'title', 'message', 'read', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'senderUid', 'recipientUid', 'clinicId', 'appointmentId', 'category', 'title', 'message', 'read', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        data.id == pathNotifId &&
+        isValidId(data.senderUid) &&
+        data.recipientUid is string && data.recipientUid.size() <= 128 && data.recipientUid.matches('^[a-zA-Z0-9_\\-]*$') &&
+        data.clinicId is string && data.clinicId.size() <= 128 && data.clinicId.matches('^[a-zA-Z0-9_\\-]*$') &&
+        isOptId(data, 'appointmentId') &&
+        data.category in ['booking', 'acceptance', 'cancellation', 'completion', 'profile', 'payment', 'refund', 'subscription'] &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+        data.message is string && data.message.size() >= 1 && data.message.size() <= 500 &&
+        data.read is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPayment(data, pathPayId) {
+      return data.keys().hasAll(['id', 'appointmentId', 'clinicId', 'patientUid', 'amountInr', 'method', 'mode', 'status', 'refundStatus', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'appointmentId', 'clinicId', 'patientUid', 'amountInr', 'method', 'mode', 'status', 'refundStatus', 'orderId', 'providerPaymentId', 'refundId', 'refundAmountInr', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        data.id == pathPayId &&
+        isValidId(data.appointmentId) &&
+        isValidId(data.clinicId) &&
+        isValidId(data.patientUid) &&
+        data.amountInr is number && data.amountInr > 0 && data.amountInr <= 500000 &&
+        data.method in ['razorpay', 'clinic'] &&
+        data.mode in ['demo', 'live'] &&
+        data.status in ['Unpaid', 'Processing', 'Paid', 'Failed', 'Refund Pending', 'Refunded'] &&
+        data.refundStatus in ['None', 'Refund Pending', 'Refunded', 'Failed'] &&
+        isOptStr(data, 'orderId', 128) &&
+        isOptStr(data, 'providerPaymentId', 128) &&
+        isOptStr(data, 'refundId', 128) &&
+        (!('refundAmountInr' in data) || (data.refundAmountInr is number && data.refundAmountInr >= 0 && data.refundAmountInr <= data.amountInr)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSubscription(data, pathSubId) {
+      return data.keys().hasAll(['id', 'clinicId', 'planId', 'planName', 'amountInr', 'billingCycle', 'status', 'autoRenew', 'mode', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'clinicId', 'planId', 'planName', 'amountInr', 'billingCycle', 'status', 'autoRenew', 'mode', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        data.id == pathSubId &&
+        isValidId(data.clinicId) &&
+        data.planId is string && data.planId.size() >= 1 && data.planId.size() <= 80 &&
+        data.planName is string && data.planName.size() >= 1 && data.planName.size() <= 120 &&
+        data.amountInr is number && data.amountInr >= 0 && data.amountInr <= 500000 &&
+        data.billingCycle in ['monthly', 'yearly'] &&
+        data.status in ['Pending', 'Active', 'Past Due', 'Expired', 'Cancelled'] &&
+        data.autoRenew is bool &&
+        data.mode in ['demo', 'live'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // ---- Admins Allowlist (Console-managed only; zero client writes) ----
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && isOwner(adminUid);
+      allow list, create, update, delete: if false;
+    }
+
+    // ---- Public Site Settings ----
+    match /public_settings/{settingId} {
+      allow get: if isValidId(settingId);
+      allow list: if false;
+      allow create, update: if isVerifiedUser() &&
+        isValidId(settingId) &&
+        isValidSiteSettings(incoming()) &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow delete: if isValidId(settingId) && isAdmin();
+    }
+
+    // ---- Private User Profiles (PII Isolated) ----
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().uid == request.auth.uid &&
+        incoming().email == request.auth.token.email &&
+        incoming().role == 'Patient' &&
+        incoming().active == true &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().email == existing().email &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            isOwner(userId) &&
+            incoming().role == existing().role &&
+            incoming().active == existing().active &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'phone', 'age', 'gender', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    // ---- Collection Group Read for Own Staff Memberships ----
+    match /{path=**}/staff/{staffUid} {
+      allow list: if isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
+    }
+
+    // ---- Clinics Directory & Master Gate Staff Subcollection ----
+    match /clinics/{clinicId} {
+      allow get: if isValidId(clinicId) && (existing().active == true || isAdmin() || (isSignedIn() && existing().ownerUid == request.auth.uid));
+      allow list: if resource.data.active == true || isAdmin() || (isSignedIn() && resource.data.ownerUid == request.auth.uid);
+      allow create: if isVerifiedUser() &&
+        isValidId(clinicId) &&
+        isValidClinic(incoming(), clinicId) &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(clinicId) &&
+        isValidClinic(incoming(), clinicId) &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            existing().ownerUid == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'type', 'city', 'area', 'address', 'specialty', 'timings', 'status', 'receptionist', 'phone', 'whatsappPhone', 'email', 'desc', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(clinicId) && isAdmin();
+
+      match /staff/{staffUid} {
+        allow get: if isValidId(clinicId) && isValidId(staffUid) && (
+          isAdmin() || isClinicOwner(clinicId) || isOwner(staffUid)
+        );
+        allow list: if isAdmin() || isClinicOwner(clinicId) || (isSignedIn() && resource.data.uid == request.auth.uid);
+        allow create: if isVerifiedUser() &&
+          isValidId(clinicId) &&
+          isValidId(staffUid) &&
+          isValidClinicStaff(incoming(), clinicId, staffUid) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time && (
+            isAdmin() ||
+            isClinicOwner(clinicId) || (
+              request.auth.uid == staffUid &&
+              incoming().role == 'Hospital Admin' &&
+              existsAfter(/databases/$(database)/documents/clinics/$(clinicId)) &&
+              getAfter(/databases/$(database)/documents/clinics/$(clinicId)).data.ownerUid == request.auth.uid
+            )
+          );
+        allow update: if isVerifiedUser() &&
+          isValidId(clinicId) &&
+          isValidId(staffUid) &&
+          isValidClinicStaff(incoming(), clinicId, staffUid) &&
+          incoming().uid == existing().uid &&
+          incoming().clinicId == existing().clinicId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            isAdmin() || (
+              isClinicOwner(clinicId) &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['role', 'doctorId', 'name', 'active', 'updatedAt'])
+            )
+          );
+        allow delete: if isValidId(clinicId) && isValidId(staffUid) && (isAdmin() || isClinicOwner(clinicId));
+      }
+    }
+
+    // ---- Doctors Directory ----
+    match /doctors/{doctorId} {
+      allow get: if isValidId(doctorId) && (
+        existing().active == true ||
+        isAdmin() ||
+        isClinicOwner(existing().clinicId) ||
+        (isSignedIn() && 'userUid' in existing() && existing().userUid == request.auth.uid)
+      );
+      allow list: if resource.data.active == true ||
+        isAdmin() ||
+        isClinicOwner(resource.data.clinicId) ||
+        (isSignedIn() && 'userUid' in resource.data && resource.data.userUid == request.auth.uid);
+      allow create: if isVerifiedUser() &&
+        isValidId(doctorId) &&
+        isValidDoctor(incoming(), doctorId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        existsAfter(/databases/$(database)/documents/clinics/$(incoming().clinicId)) && (
+          isAdmin() ||
+          getAfter(/databases/$(database)/documents/clinics/$(incoming().clinicId)).data.ownerUid == request.auth.uid
+        );
+      allow update: if isVerifiedUser() &&
+        isValidId(doctorId) &&
+        isValidDoctor(incoming(), doctorId) &&
+        incoming().clinicId == existing().clinicId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            isClinicOwner(existing().clinicId) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['userUid', 'name', 'specialty', 'qualification', 'experience', 'reg', 'languages', 'fee', 'days', 'hours', 'intro', 'city', 'gender', 'today', 'active', 'updatedAt'])
+          ) || (
+            'userUid' in existing() &&
+            existing().userUid == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['days', 'hours', 'intro', 'languages', 'today', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(doctorId) && (isAdmin() || isClinicOwner(existing().clinicId));
+    }
+
+    // ---- Appointments (Patient, Clinic Staff, or Admin only; Terminal State Locked) ----
+    match /appointments/{appointmentId} {
+      allow get: if isValidId(appointmentId) && (
+        isAdmin() ||
+        (isSignedIn() && existing().patientUid == request.auth.uid) ||
+        isClinicMember(existing().clinicId)
+      );
+      allow list: if isAdmin() || (
+        isSignedIn() && (
+          resource.data.patientUid == request.auth.uid ||
+          isClinicMember(resource.data.clinicId)
+        )
+      );
+      allow create: if isVerifiedUser() &&
+        isValidId(appointmentId) &&
+        isValidAppointment(incoming(), appointmentId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/clinics/$(incoming().clinicId)) &&
+        exists(/databases/$(database)/documents/doctors/$(incoming().doctorId)) &&
+        get(/databases/$(database)/documents/doctors/$(incoming().doctorId)).data.clinicId == incoming().clinicId && (
+          (incoming().bookingSource == 'online' &&
+            incoming().patientUid == request.auth.uid &&
+            incoming().status == 'Pending') ||
+          (incoming().bookingSource == 'walk_in' &&
+            isClinicMember(incoming().clinicId) &&
+            incoming().status == 'Accepted')
+        );
+      allow update: if isVerifiedUser() &&
+        isValidId(appointmentId) &&
+        isValidAppointment(incoming(), appointmentId) &&
+        incoming().patientUid == existing().patientUid &&
+        incoming().clinicId == existing().clinicId &&
+        incoming().doctorId == existing().doctorId &&
+        incoming().bookingSource == existing().bookingSource &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            existing().status in ['Pending', 'Accepted'] && (
+              (isClinicMember(existing().clinicId) &&
+                incoming().diff(existing()).affectedKeys().hasOnly(['status', 'token', 'cancellationReason', 'adminNote', 'paymentStatus', 'paymentId', 'updatedAt'])) ||
+              (existing().patientUid == request.auth.uid &&
+                incoming().status == 'Cancelled' &&
+                incoming().diff(existing()).affectedKeys().hasOnly(['status', 'cancellationReason', 'updatedAt']))
+            )
+          )
+        );
+      allow delete: if isValidId(appointmentId) && isAdmin();
+    }
+
+    // ---- Scoped Notifications ----
+    match /notifications/{notificationId} {
+      allow get: if isValidId(notificationId) && (
+        isAdmin() ||
+        (isSignedIn() && existing().recipientUid == request.auth.uid) ||
+        (existing().clinicId != '' && isClinicMember(existing().clinicId))
+      );
+      allow list: if isAdmin() || (
+        isSignedIn() && (
+          resource.data.recipientUid == request.auth.uid ||
+          (resource.data.clinicId != '' && isClinicMember(resource.data.clinicId))
+        )
+      );
+      allow create: if isVerifiedUser() &&
+        isValidId(notificationId) &&
+        isValidNotification(incoming(), notificationId) &&
+        incoming().senderUid == request.auth.uid &&
+        incoming().read == false &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          incoming().recipientUid == request.auth.uid ||
+          (incoming().clinicId != '' && isClinicMember(incoming().clinicId)) ||
+          (incoming().clinicId != '' &&
+            incoming().category in ['booking', 'cancellation', 'payment', 'refund'] &&
+            exists(/databases/$(database)/documents/clinics/$(incoming().clinicId)))
+        );
+      allow update: if isVerifiedUser() &&
+        isValidId(notificationId) &&
+        isValidNotification(incoming(), notificationId) &&
+        incoming().senderUid == existing().senderUid &&
+        incoming().recipientUid == existing().recipientUid &&
+        incoming().clinicId == existing().clinicId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            ((isSignedIn() && existing().recipientUid == request.auth.uid) ||
+              (existing().clinicId != '' && isClinicMember(existing().clinicId))) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['read', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(notificationId) && isAdmin();
+    }
+
+    // ---- Payments & Refunds ----
+    match /payments/{paymentId} {
+      allow get: if isValidId(paymentId) && (
+        isAdmin() ||
+        (isSignedIn() && existing().patientUid == request.auth.uid) ||
+        isClinicOwner(existing().clinicId)
+      );
+      allow list: if isAdmin() || (
+        isSignedIn() && (
+          resource.data.patientUid == request.auth.uid ||
+          isClinicOwner(resource.data.clinicId)
+        )
+      );
+      allow create: if isVerifiedUser() &&
+        isValidId(paymentId) &&
+        isValidPayment(incoming(), paymentId) &&
+        incoming().patientUid == request.auth.uid &&
+        incoming().refundStatus == 'None' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/appointments/$(incoming().appointmentId)) &&
+        get(/databases/$(database)/documents/appointments/$(incoming().appointmentId)).data.patientUid == request.auth.uid &&
+        get(/databases/$(database)/documents/appointments/$(incoming().appointmentId)).data.clinicId == incoming().clinicId;
+      allow update: if isVerifiedUser() &&
+        isValidId(paymentId) &&
+        isValidPayment(incoming(), paymentId) &&
+        incoming().appointmentId == existing().appointmentId &&
+        incoming().clinicId == existing().clinicId &&
+        incoming().patientUid == existing().patientUid &&
+        incoming().amountInr == existing().amountInr &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            isClinicOwner(existing().clinicId) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'refundStatus', 'refundId', 'refundAmountInr', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(paymentId) && isAdmin();
+    }
+
+    // ---- Clinic Subscriptions ----
+    match /subscriptions/{subscriptionId} {
+      allow get: if isValidId(subscriptionId) && (
+        isAdmin() || isClinicOwner(existing().clinicId)
+      );
+      allow list: if isAdmin() || (
+        isSignedIn() && isClinicOwner(resource.data.clinicId)
+      );
+      allow create: if isVerifiedUser() &&
+        isValidId(subscriptionId) &&
+        isValidSubscription(incoming(), subscriptionId) &&
+        isClinicOwner(incoming().clinicId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(subscriptionId) &&
+        isValidSubscription(incoming(), subscriptionId) &&
+        incoming().clinicId == existing().clinicId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            isClinicOwner(existing().clinicId) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'autoRenew', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(subscriptionId) && isAdmin();
+    }
+  }
+}

@@ -1,0 +1,241 @@
+{
+  "entities": {
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Public Smart Clinic branding, theme palette, featured IDs, and support contact settings.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "heroHeading": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "heroDescription": { "type": "string", "minLength": 0, "maxLength": 400 },
+        "palette": { "type": "string", "enum": ["Ocean", "Forest", "Indigo", "Crimson", "SlateAmber", "Custom"] },
+        "primaryColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "secondaryColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "accentColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "backgroundColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "contact": { "type": "boolean" },
+        "availability": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "heroHeading", "palette", "primaryColor", "secondaryColor", "accentColor", "backgroundColor", "contact", "availability", "updatedAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private authenticated user profile and PII isolated to the owner or verified platform admin.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 180 },
+        "phone": { "type": "string", "minLength": 0, "maxLength": 30 },
+        "age": { "type": "string", "minLength": 0, "maxLength": 10 },
+        "gender": { "type": "string", "minLength": 0, "maxLength": 24 },
+        "role": { "type": "string", "enum": ["Admin", "Hospital Admin", "Receptionist", "Doctor", "Patient"] },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "email", "role", "active", "createdAt", "updatedAt"]
+    },
+    "Clinic": {
+      "title": "Clinic",
+      "description": "Public hospital or clinic directory record linked to its verified owner UID.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "type": { "type": "string", "enum": ["Large Hospital", "Small Clinic"] },
+        "city": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "area": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "address": { "type": "string", "minLength": 3, "maxLength": 260 },
+        "specialty": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "timings": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "status": { "type": "string", "enum": ["Open", "Temporarily Closed"] },
+        "receptionist": { "type": "boolean" },
+        "phone": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "whatsappPhone": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "email": { "type": "string", "minLength": 0, "maxLength": 180 },
+        "desc": { "type": "string", "minLength": 0, "maxLength": 600 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerUid", "name", "type", "city", "address", "specialty", "timings", "status", "receptionist", "active", "createdAt", "updatedAt"]
+    },
+    "ClinicStaff": {
+      "title": "ClinicStaff",
+      "description": "Authorized staff membership record under a clinic for instant RBAC enforcement.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clinicId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["Hospital Admin", "Receptionist", "Doctor"] },
+        "doctorId": { "type": "string", "minLength": 0, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "clinicId", "role", "name", "active", "createdAt", "updatedAt"]
+    },
+    "Doctor": {
+      "title": "Doctor",
+      "description": "Public doctor directory profile linked to a clinic.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clinicId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userUid": { "type": "string", "minLength": 0, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "specialty": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "qualification": { "type": "string", "minLength": 0, "maxLength": 140 },
+        "experience": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "reg": { "type": "string", "minLength": 0, "maxLength": 60 },
+        "languages": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "fee": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "days": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "hours": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "intro": { "type": "string", "minLength": 0, "maxLength": 600 },
+        "city": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "gender": { "type": "string", "enum": ["Male", "Female", "Other"] },
+        "today": { "type": "boolean" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "clinicId", "name", "specialty", "fee", "days", "hours", "city", "today", "active", "createdAt", "updatedAt"]
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "description": "Patient consultation appointment record with strict status transitions and clinic/patient access control.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "age": { "type": "string", "minLength": 0, "maxLength": 10 },
+        "gender": { "type": "string", "minLength": 0, "maxLength": 24 },
+        "mobile": { "type": "string", "minLength": 0, "maxLength": 30 },
+        "doctorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clinicId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "time": { "type": "string", "minLength": 5, "maxLength": 5, "pattern": "^\\d{2}:\\d{2}$" },
+        "visitType": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "reason": { "type": "string", "minLength": 0, "maxLength": 400 },
+        "status": { "type": "string", "enum": ["Pending", "Accepted", "Completed", "Cancelled"] },
+        "token": { "type": "number" },
+        "route": { "type": "string", "enum": ["Receptionist", "Doctor"] },
+        "bookingSource": { "type": "string", "enum": ["online", "walk_in"] },
+        "feeInr": { "type": "number" },
+        "paymentStatus": { "type": "string", "enum": ["Unpaid", "Processing", "Paid", "Failed", "Refund Pending", "Refunded"] },
+        "paymentMethod": { "type": "string", "enum": ["razorpay", "clinic"] },
+        "paymentId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "cancellationReason": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "adminNote": { "type": "string", "minLength": 0, "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "patientUid", "patientName", "doctorId", "clinicId", "date", "time", "visitType", "status", "token", "route", "bookingSource", "feeInr", "paymentStatus", "paymentMethod", "createdAt", "updatedAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Scoped real-time alert delivered to a specific user UID or clinic staff.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recipientUid": { "type": "string", "minLength": 0, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "clinicId": { "type": "string", "minLength": 0, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "appointmentId": { "type": "string", "minLength": 0, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "category": { "type": "string", "enum": ["booking", "acceptance", "cancellation", "completion", "profile", "payment", "refund", "subscription"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "senderUid", "recipientUid", "clinicId", "category", "title", "message", "read", "createdAt", "updatedAt"]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Protected payment and refund record tied to an appointment.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "appointmentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clinicId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "amountInr": { "type": "number" },
+        "method": { "type": "string", "enum": ["razorpay", "clinic"] },
+        "mode": { "type": "string", "enum": ["demo", "live"] },
+        "status": { "type": "string", "enum": ["Unpaid", "Processing", "Paid", "Failed", "Refund Pending", "Refunded"] },
+        "refundStatus": { "type": "string", "enum": ["None", "Refund Pending", "Refunded", "Failed"] },
+        "orderId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "providerPaymentId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "refundId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "refundAmountInr": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "appointmentId", "clinicId", "patientUid", "amountInr", "method", "mode", "status", "refundStatus", "createdAt", "updatedAt"]
+    },
+    "Subscription": {
+      "title": "Subscription",
+      "description": "Clinic SaaS subscription record controlled by the clinic owner or platform admin.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clinicId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "planId": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "planName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "amountInr": { "type": "number" },
+        "billingCycle": { "type": "string", "enum": ["monthly", "yearly"] },
+        "status": { "type": "string", "enum": ["Pending", "Active", "Past Due", "Expired", "Cancelled"] },
+        "autoRenew": { "type": "boolean" },
+        "mode": { "type": "string", "enum": ["demo", "live"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "clinicId", "planId", "planName", "amountInr", "billingCycle", "status", "autoRenew", "mode", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/public_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Public Smart Clinic theme and site configuration."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private authenticated user profiles with PII isolated to owner or admin."
+    },
+    "/clinics/{clinicId}": {
+      "schema": { "$ref": "#/entities/Clinic" },
+      "description": "Public hospital and clinic directory records."
+    },
+    "/clinics/{clinicId}/staff/{staffUid}": {
+      "schema": { "$ref": "#/entities/ClinicStaff" },
+      "description": "RBAC membership records linking staff UIDs to clinics."
+    },
+    "/doctors/{doctorId}": {
+      "schema": { "$ref": "#/entities/Doctor" },
+      "description": "Public doctor directory records referencing clinics."
+    },
+    "/appointments/{appointmentId}": {
+      "schema": { "$ref": "#/entities/Appointment" },
+      "description": "Consultation bookings accessible only to the patient, clinic staff, or admin."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Scoped alerts for a specific user or clinic."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/Payment" },
+      "description": "Payment and refund records linked to appointments."
+    },
+    "/subscriptions/{subscriptionId}": {
+      "schema": { "$ref": "#/entities/Subscription" },
+      "description": "Clinic subscription records accessible to clinic owner or admin."
+    }
+  }
+}
